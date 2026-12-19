@@ -45,7 +45,7 @@ pip freeze > requirements.txt
 
 ## Report
 
-The methodology, interpretation and citations are in `module_summary.pdf` (also as `module_summary.docx`). Running the notebook saves its figures to `figures/`; to rebuild both report files from `report/report_content.py`, run:
+The methodology, interpretation and citations are in `module_summary.pdf` (also as `module_summary.docx`). Running the notebook saves its figures to `figures/`; to rebuild both report files from `report/report_content.py` (the script fills the course APA 7 template in `report/` and exports the PDF with Pages on macOS), run:
 
 ```
 python report/apa_report.py .
