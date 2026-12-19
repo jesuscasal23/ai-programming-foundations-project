@@ -141,16 +141,18 @@ P("The project was tracked in Git, with commits made as each part of the workflo
 
 # ---------- Future Integration Reflections ----------
 P("Future Integration Reflections", "h1")
-P("If this data were used to train a machine learning model, the cleaning thresholds would be computed on the "
-  "training data only, the split would be by " + c("srch_id") + " and by date so that no search or later period "
-  "leaks into training, " + c("gross_bookings_usd") + " would stay excluded because it only exists after a booking, "
-  "and " + c("position") + " would be dropped or corrected with propensity weights from the random-order searches. "
-  "Before training a neural network, I would log-transform price (Figure 1), scale all numeric inputs, decide "
-  "whether the dropped sparse columns should return with missing-value indicators, and plan for the rare outcomes "
-  "(4.51% clicks) by using a ranking loss and a ranking metric such as NDCG instead of accuracy. Agentic automation "
-  "could help by re-running the documented cleaning and analysis functions on new data and flagging when a result, "
-  "such as the gap in Figure 4, drifts. It would be risky if an agent changed the cleaning thresholds or dropped "
-  "columns on its own, because those choices shape every result, so such changes should need human review.")
+P("If this data were used to train a machine learning model, four things would change. The cleaning thresholds "
+  "would be computed on the training data only. The split would be by " + c("srch_id") + " and by date, so that no "
+  "search or later period leaks into training. " + c("gross_bookings_usd") + " would stay excluded, because it only "
+  "exists after a booking. And " + c("position") + " would be dropped, or corrected with propensity weights from the "
+  "random-order searches.")
+P("Before training a neural network, I would log-transform price (Figure 1) and scale all numeric inputs. I would "
+  "also decide whether the dropped sparse columns should come back with missing-value indicators. Clicks are rare "
+  "(4.51%), so I would use a ranking loss and a ranking metric such as NDCG instead of accuracy.")
+P("Agentic automation could help by re-running the documented cleaning and analysis functions on new data, and by "
+  "flagging when a result, such as the gap in Figure 4, drifts. It would be risky, though, if an agent changed the "
+  "cleaning thresholds or dropped columns on its own. Those choices shape every result, so such changes should need "
+  "human review.")
 
 # ---------- Sources and Citations ----------
 page_break()
