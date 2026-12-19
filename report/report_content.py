@@ -1,0 +1,167 @@
+"""Report text for module_summary (shared by the Word and PDF renderers).
+
+Every number below comes from an output of data_workflow.ipynb. Render with:
+    python report/apa_report.py .
+"""
+
+
+def c(name: str) -> str:
+    """Format a column or file name in monospace."""
+    return f"<font face='Courier'>{name}</font>"
+
+
+# ---------- Overview ----------
+P("Overview", "h1")
+P("This project builds a complete, reproducible data workflow (ingestion, cleaning, exploratory analysis and "
+  "visualization) in one Jupyter notebook, " + c("data_workflow.ipynb") + ". It uses the <i>Personalize Expedia "
+  "Hotel Searches</i> dataset from the ICDM 2013 Kaggle competition (Expedia, 2013): "
+  "https://www.kaggle.com/c/expedia-personalized-sort. The dataset records real Expedia hotel search results and "
+  "whether each listing shown was clicked or booked. Beyond the required workflow, the notebook ends with a short "
+  "section that prepares the data for a future ranking model, because predicting which hotel a user will click or "
+  "book is the dataset's natural use.")
+
+# ---------- Dataset Description ----------
+P("Dataset Description", "h1")
+P("The full training file contains 9,917,530 rows and 54 columns. Each row is one hotel listing shown to one user "
+  "in one search. Rows that share a " + c("srch_id") + " were shown together as one result list, and the same hotel "
+  "(" + c("prop_id") + ") can appear in many searches, each time with a different price and position. This project "
+  "works on a seeded random sample of 200,000 rows, which keeps 198,015 rows and 26 columns after cleaning. The "
+  "key variables are " + c("price_usd") + " (nightly price), " + c("prop_starrating") + " and " +
+  c("prop_review_score") + " (quality signals), " + c("position") + " (the rank at which the listing was shown) and "
+  + c("click_bool") + " and " + c("booking_bool") + " (the outcomes). The column " + c("random_bool") + " flags the "
+  "searches in which Expedia showed results in random order instead of its own ranking, and it turned out to be "
+  "central to the analysis.")
+
+# ---------- Workflow Description ----------
+P("Workflow Description", "h1")
+P("<b>Ingestion.</b> The notebook counts the rows of the original file, previews its first 50 rows, and draws the "
+  "200,000-row random sample with a fixed seed, saving it as " + c("expedia_sample.csv") + ". The 2.3 GB original "
+  "is not in the repository, so these steps run only when it is present; otherwise the notebook loads the committed "
+  "sample directly.")
+P("<b>Cleaning.</b> Three documented functions convert " + c("date_time") + " to a real datetime type, drop columns "
+  "missing more than 50% of their values, and remove rows with implausible price outliers.")
+P("<b>Exploratory analysis.</b> A reusable grouped-summary function computes average price, click rate and booking "
+  "rate per star rating, and a correlation matrix compares the main numeric variables.")
+P("<b>Visualizations.</b> Three required figures, each with a title and labeled axes, show the price distribution "
+  "(Figure 1), price by star rating (Figure 2) and click rate by search position (Figure 3). Two more figures in the "
+  "Further Investigation section separate position bias from ranking quality (Figures 4 and 5).")
+P("<b>Summary.</b> The notebook ends with a written summary of insights, patterns, assumptions and limitations.")
+
+# ---------- Key Decisions and Assumptions ----------
+P("Key Decisions and Assumptions", "h1")
+P("<b>Sampling.</b> An earlier draft used the first 200,000 rows of the file. That slice covered only " +
+  c("srch_id") + " 1 to 13,431 out of a range of 1 to 665,574, the earliest 2% of search sessions, so it was not "
+  "representative. The workflow instead draws a simple random sample with a fixed seed (" + c("SEED = 42") + "): "
+  "random so that it represents the whole file, and seeded so that the same rows are drawn on every run. The "
+  "notebook keeps this reasoning, including the rejected first attempt, next to the code. Danchev (2022) describes "
+  "this as a main benefit of computational notebooks: they let an analyst record the process, including dead ends "
+  "and the choice of parameters, and not only the final results.")
+P("<b>Date conversion.</b> " + c("df.info()") + " showed " + c("date_time") + " stored as text (" + c("object") +
+  "), although it holds timestamps. As text it cannot be sorted chronologically or split into months or weekdays, so "
+  "the first cleaning function converts it to a datetime type. The function returns a copy instead of changing the "
+  "DataFrame in place, so that no other cell is changed by accident.")
+P("<b>Sparse columns.</b> Columns missing more than half their values were dropped rather than imputed. This "
+  "removed the visitor-history columns, " + c("srch_query_affinity_score") + ", most of the eight competitor "
+  "columns, and " + c("gross_bookings_usd") + ", which were missing 55% to 98% of their values. These columns are "
+  "empty by design, not by error: most searchers have no booking history, and most competitors had no comparable "
+  "offer. Imputing values that were never measured would add false precision. The rule uses a threshold rather than "
+  "a list of names, so it can be re-run on a different sample.")
+P("<b>Price outliers.</b> Rows above the 99th percentile of " + c("price_usd") + " (599 USD per night) were removed. "
+  "The sample's maximum was 1,294,890 USD for one night, and 196 rows were above 2,000 USD, which points to currency "
+  "or entry errors rather than real luxury prices. A quantile rule adapts to the data instead of hard-coding one "
+  "sample's numbers.")
+P("<b>Focus of the exploratory analysis.</b> The analysis centers on how the quality signals (star rating, review "
+  "score) and price relate to the two outcomes, clicks and bookings, because that relationship is what a ranking "
+  "model would learn. Each figure was designed to test one claim. Figure 1 checks whether price is skewed enough "
+  "to need a transformation before modeling. Figure 2 checks whether the price and star rating correlation holds "
+  "across the whole distribution, and whether a rating of 0 (unrated) behaves like a real lowest tier. Figure 3 "
+  "shows the relationship between position and clicks that the Further Investigation section then takes apart.")
+
+# ---------- Results and Interpretation ----------
+P("Results and Interpretation", "h1")
+P("Price is right-skewed: the middle half of listings cost between 85 and 182 USD per night, with a long tail up to "
+  "the 599 USD cleaning cutoff (Figure 1). This suggests a log transformation of price before modeling.")
+figure("fig1_price_distribution.png", 1, "Distribution of Hotel Price (USD per Night) After Cleaning", 5.2)
+P("Price rises with star rating (Pearson <i>r</i> = 0.46). Average prices climb from 82 USD at one star to 266 USD "
+  "at five stars, and the spread of prices widens at higher ratings (Figure 2). Listings rated 0 are the exception: "
+  "they average 130 USD, more than one- and two-star hotels, which supports reading 0 as \"unrated\" rather than as "
+  "the lowest tier.")
+figure("fig2_price_by_star_rating.png", 2, "Hotel Price by Star Rating", 5.2)
+P("Click-through rate falls sharply over the first four positions, from 19.4% at position 1 to 8.5% at position 4, "
+  "and then more slowly, to under 5% by position 9 (Figure 3). Positions 5, 11, 17 and 23 do not fit this "
+  "pattern. These slots, every sixth position, hold only about 380 to 460 listings each, against roughly 5,000 to "
+  "8,000 at the positions around them, and almost none were clicked (0% to 1.1%). The data does not explain why "
+  "these slots are so rarely filled, so their short bars are treated as a data quirk rather than part of the "
+  "decline.")
+figure("fig3_click_rate_by_position.png", 3, "Click-Through Rate by Search Result Position", 5.4)
+P("The Further Investigation section separates two causes of that decline. In searches with random order (" +
+  c("random_bool") + " = 1), click rate still falls with position, so people click higher listings regardless of "
+  "quality. In searches ranked by Expedia, the click rate is higher at the top: 21.2% against 15.2% at position 1, "
+  "and the gap narrows to under one point by position 4 (Figure 4). That extra gap is the share of the decline that "
+  "comes from the ranking algorithm placing better listings first.")
+figure("fig4_click_rate_random_vs_ranked.png", 4, "Click-Through Rate by Position, Random Versus Ranked Order", 5.4)
+P("A logistic regression with permutation importance shows how dominant position is once the other features are "
+  "held constant: its importance (0.228) is more than 100 times that of any other feature (0.0007 to 0.0016), as "
+  "Figure 5 shows. An engineered feature, each listing's price rank within its own search, did not beat raw price "
+  "in a simple correlation with clicks (−0.001 against −0.022). This was the opposite of what was expected, and it "
+  "is reported as found; a model that can use non-linear comparisons within a search may still find the feature "
+  "useful. Both outcomes are rare: 4.51% of listings were clicked and 2.82% were booked, although 62.49% of clicks "
+  "led to a booking.")
+figure("fig5_permutation_importance.png", 5, "Permutation Importance of Each Feature for Predicting a Click", 5.2)
+
+# ---------- Responsible Practice ----------
+P("Responsible Practice (Bias and Data Quality)", "h1")
+P("The largest bias risk in this dataset is structural, not a cleaning artifact. " + c("click_bool") + " is not a "
+  "neutral signal of hotel quality, because Expedia's own ranking chose the position at which each hotel was shown. "
+  "Joachims et al. (2005) showed with eye-tracking that users click top-ranked results more often partly because "
+  "they trust the ranking, so clicks are biased and cannot be read as absolute judgments of relevance. Treating "
+  "clicks as ground truth for user preference would therefore partly re-learn Expedia's existing ranking.")
+P("To reduce this risk, the analysis used the randomly ordered searches as a comparison group, which separates the "
+  "effect of position from the effect of the ranking (Figure 4). For model training, the next step would be to "
+  "estimate click propensity by position from that subset and use it to re-weight the full data, instead of "
+  "ignoring the bias or discarding the roughly 70% of searches that were ranked.")
+P("The cleaning choices carry smaller risks. The 50% missing-value cutoff and the 99th-percentile price cutoff are "
+  "reasonable but somewhat arbitrary, and the price cutoff makes extreme prices look rarer than they are. Dropping "
+  "the sparse competitor and visitor-history columns may also remove a weak signal for returning visitors. A "
+  "sensitivity check with other cutoffs would show whether the main findings depend on these choices. Finally, the "
+  "rarely filled positions (5, 11, 17 and 23) are a data-quality issue that was flagged rather than explained away.")
+
+# ---------- Reproducibility ----------
+P("Reproducibility", "h1")
+P("Another person can re-run the whole workflow from the GitHub repository. " + c("requirements.txt") + " was "
+  "created with " + c("pip freeze") + " in a clean virtual environment, so it lists every package the notebook "
+  "needs at its exact version, and " + c("pip install -r requirements.txt") + " rebuilds that environment. Danchev "
+  "(2022) recommends the same practice: a requirements file that pins package versions lets a fresh environment "
+  "match the original and avoids errors caused by later package updates. The 200,000-row sample is committed, so the "
+  "notebook runs from top to bottom without the 2.3 GB original, and anyone who downloads " + c("train.csv") +
+  " can rebuild the identical sample with the fixed seed.")
+P("The project was tracked in Git, with commits made as each part of the workflow was completed. Development happened on a separate "
+  + c("dev") + " branch, which was merged into " + c("main") + " for submission, so the repository's history shows "
+  "how the work progressed.")
+
+# ---------- Future Integration Reflections ----------
+P("Future Integration Reflections", "h1")
+P("If this data were used to train a machine learning model, the cleaning thresholds would be computed on the "
+  "training data only, the split would be by " + c("srch_id") + " and by date so that no search or later period "
+  "leaks into training, " + c("gross_bookings_usd") + " would stay excluded because it only exists after a booking, "
+  "and " + c("position") + " would be dropped or corrected with propensity weights from the random-order searches. "
+  "Before training a neural network, I would log-transform price (Figure 1), scale all numeric inputs, decide "
+  "whether the dropped sparse columns should return with missing-value indicators, and plan for the rare outcomes "
+  "(4.51% clicks) by using a ranking loss and a ranking metric such as NDCG instead of accuracy. Agentic automation "
+  "could help by re-running the documented cleaning and analysis functions on new data and flagging when a result, "
+  "such as the gap in Figure 4, drifts. It would be risky if an agent changed the cleaning thresholds or dropped "
+  "columns on its own, because those choices shape every result, so such changes should need human review.")
+
+# ---------- Sources and Citations ----------
+page_break()
+P("Sources and Citations", "h1")
+for r in [
+    "Danchev, V. (2022). Reproducible data science with Python: An open learning resource. <i>Journal of Open Source "
+    "Education, 5</i>(56), 156. https://doi.org/10.21105/jose.00156",
+    "Expedia. (2013). <i>Personalize Expedia hotel searches – ICDM 2013</i> [Data set]. Kaggle. "
+    "https://www.kaggle.com/c/expedia-personalized-sort",
+    "Joachims, T., Granka, L., Pan, B., Hembrooke, H., &amp; Gay, G. (2005). Accurately interpreting clickthrough data "
+    "as implicit feedback. In <i>Proceedings of the 28th Annual International ACM SIGIR Conference on Research and "
+    "Development in Information Retrieval</i> (pp. 154–161). ACM. https://doi.org/10.1145/1076034.1076063",
+]:
+    P(r, "ref")
