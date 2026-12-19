@@ -49,20 +49,19 @@ P("<b>Summary.</b> The notebook ends with a written summary of insights, pattern
 
 # ---------- Key Decisions and Assumptions ----------
 P("Key Decisions and Assumptions", "h1")
-P("<b>Sampling.</b> An earlier draft used the first 200,000 rows of the file. That slice covered only " +
-  c("srch_id") + " 1 to 13,431 out of a range of 1 to 665,574, the earliest 2% of search sessions, so it was not "
-  "representative. The workflow instead draws a simple random sample with a fixed seed (" + c("SEED = 42") + "): "
-  "random so that it represents the whole file, and seeded so that the same rows are drawn on every run. The "
-  "notebook keeps this reasoning, including the rejected first attempt, next to the code. Danchev (2022) describes "
-  "this as a main benefit of computational notebooks: they let an analyst record the process, including dead ends "
-  "and the choice of parameters, and not only the final results.")
+P("<b>Sampling.</b> The original file is 2.3 GB, far more than an exploratory analysis needs. The workflow "
+  "therefore draws a simple random sample of 200,000 rows with a fixed seed (" + c("SEED = 42") + "). The sample is "
+  "random so that it represents the whole file. It is seeded so that the same rows are drawn on every run. The "
+  "notebook records this reasoning next to the code. Danchev (2022) describes this as a main benefit of "
+  "computational notebooks: they let an analyst record the process and the choice of parameters, and not only the "
+  "final results.")
 P("<b>Date conversion.</b> " + c("df.info()") + " showed " + c("date_time") + " stored as text (" + c("object") +
   "), although it holds timestamps. As text it cannot be sorted chronologically or split into months or weekdays, so "
   "the first cleaning function converts it to a datetime type. The function returns a copy instead of changing the "
   "DataFrame in place, so that no other cell is changed by accident.")
 P("<b>Sparse columns.</b> Columns missing more than half their values were dropped rather than imputed. This "
-  "removed the visitor-history columns, " + c("srch_query_affinity_score") + ", most of the eight competitor "
-  "columns, and " + c("gross_bookings_usd") + ", which were missing 55% to 98% of their values. These columns are "
+  "removed the visitor-history columns, " + c("srch_query_affinity_score") + ", all 24 competitor columns "
+  "(three for each of the eight competitors), and " + c("gross_bookings_usd") + ", which were missing 52% to 98% of their values. These columns are "
   "empty by design, not by error: most searchers have no booking history, and most competitors had no comparable "
   "offer. Imputing values that were never measured would add false precision. The rule uses a threshold rather than "
   "a list of names, so it can be re-run on a different sample.")
@@ -141,18 +140,25 @@ P("The project was tracked in Git, with commits made as each part of the workflo
 
 # ---------- Future Integration Reflections ----------
 P("Future Integration Reflections", "h1")
-P("If this data were used to train a machine learning model, four things would change. The cleaning thresholds "
-  "would be computed on the training data only. The split would be by " + c("srch_id") + " and by date, so that no "
-  "search or later period leaks into training. " + c("gross_bookings_usd") + " would stay excluded, because it only "
-  "exists after a booking. And " + c("position") + " would be dropped, or corrected with propensity weights from the "
-  "random-order searches.")
-P("Before training a neural network, I would log-transform price (Figure 1) and scale all numeric inputs. I would "
-  "also decide whether the dropped sparse columns should come back with missing-value indicators. Clicks are rare "
-  "(4.51%), so I would use a ranking loss and a ranking metric such as NDCG instead of accuracy.")
-P("Agentic automation could help by re-running the documented cleaning and analysis functions on new data, and by "
-  "flagging when a result, such as the gap in Figure 4, drifts. It would be risky, though, if an agent changed the "
-  "cleaning thresholds or dropped columns on its own. Those choices shape every result, so such changes should need "
-  "human review.")
+P("For a machine learning model, I would compute the cleaning thresholds on the training data only and split by " +
+  c("srch_id") + " and by date, so that no search or later period leaks into training. " + c("gross_bookings_usd") +
+  " would stay excluded because it only exists after a booking, and " + c("position") + " would be dropped or "
+  "corrected with propensity weights from the random-order searches. Before training a neural network, I would "
+  "log-transform price (Figure 1) and scale the numeric inputs. Because clicks are rare (4.51%), I would use a "
+  "ranking loss and a metric such as NDCG instead of accuracy. Agentic automation could re-run the documented "
+  "cleaning and analysis functions on new data and flag when a result, such as the gap in Figure 4, drifts. Changes "
+  "to the cleaning thresholds or the dropped columns should still need human review, because those choices shape "
+  "every result.")
+
+# ---------- Summary ----------
+P("Summary", "h1")
+P("This workflow turned a 2.3 GB search log into a clean, reproducible 200,000-row sample and explored what drives "
+  "clicks and bookings. The clearest pattern is that price rises with star rating (r = 0.46, Figure 2). The most "
+  "important finding is about position: clicks fall sharply over the first positions (Figure 3), and the "
+  "random-order searches show that part of this drop is position bias, not better hotels at the top (Figure 4). "
+  "The main assumptions are the seeded random sample, the 50% missing-value cutoff and the 99th-percentile price "
+  "cutoff. The main limitation is that clicks reflect Expedia's own ranking, so they are a biased signal of what "
+  "users prefer, and a ranking model built on them would need to correct for that.")
 
 # ---------- Sources and Citations ----------
 page_break()
