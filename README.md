@@ -2,7 +2,7 @@
 
 ## Project Description
 
-A reproducible data workflow in one Jupyter notebook: it loads a 200,000-row random sample of Expedia hotel search results, cleans it with documented functions, explores it, and visualizes how price, star rating and search position relate to clicks and bookings. It is the foundation for later machine learning, deep learning and agentic AI projects, and ends with a short section preparing the data for a future ranking model.
+A reproducible data workflow in one Jupyter notebook: it loads a 200,000-row random sample of Expedia hotel search results, cleans it with documented functions, explores it, and visualizes how price, star rating and search position relate to clicks and bookings. It is the foundation for later machine learning, deep learning and agentic AI projects, and ends with a short section on position bias: whether people click the top results because they are better or simply because they come first.
 
 **Dataset:** Personalize Expedia Hotel Searches (Kaggle, ICDM 2013): https://www.kaggle.com/c/expedia-personalized-sort
 
