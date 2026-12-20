@@ -79,14 +79,15 @@ P("<b>Focus of the exploratory analysis.</b> The analysis centers on how the qua
 
 # ---------- Results and Interpretation ----------
 P("Results and Interpretation", "h1")
+figure("fig1_price_distribution.png", 1, "Distribution of Hotel Price (USD per Night) After Cleaning", 5.2)
 P("Price is right-skewed: the middle half of listings cost between 85 and 182 USD per night, with a long tail up to "
   "the 599 USD cleaning cutoff (Figure 1). This suggests a log transformation of price before modeling.")
-figure("fig1_price_distribution.png", 1, "Distribution of Hotel Price (USD per Night) After Cleaning", 5.2)
+figure("fig2_price_by_star_rating.png", 2, "Hotel Price by Star Rating", 5.2)
 P("Price rises with star rating (Pearson <i>r</i> = 0.46). Average prices climb from 83 USD at one star to 266 USD "
   "at five stars, and the spread of prices widens at higher ratings (Figure 2). Listings rated 0 are the exception: "
   "they average 130 USD, more than one- and two-star hotels, which supports reading 0 as \"unrated\" rather than as "
   "the lowest tier.")
-figure("fig2_price_by_star_rating.png", 2, "Hotel Price by Star Rating", 5.2)
+figure("fig3_click_rate_by_position.png", 3, "Click-Through Rate by Search Result Position", 5.4)
 P("The next question is how users respond to the listings they are shown. Click-through rate is the share of "
   "listings at a given position that were clicked. It falls sharply over the first four positions, from 19.4% at "
   "position 1 to 8.4% at position 4, "
@@ -95,13 +96,13 @@ P("The next question is how users respond to the listings they are shown. Click-
   "8,000 at the positions around them, and almost none were clicked (0% to 1.1%). The data does not explain why "
   "these slots are so rarely filled, so their short bars are treated as a data quirk rather than part of the "
   "decline.")
-figure("fig3_click_rate_by_position.png", 3, "Click-Through Rate by Search Result Position", 5.4)
+figure("fig4_click_rate_random_vs_ranked.png", 4, "Click-Through Rate by Position, Random Versus Ranked Order", 5.4)
 P("The Further Investigation section separates two causes of that decline. In searches with random order (" +
   c("random_bool") + " = 1), click rate still falls with position, so people click higher listings regardless of "
   "quality. In searches ranked by Expedia, the click rate is higher at the top: 21.2% against 15.2% at position 1, "
   "and the gap narrows to under one point by position 4 (Figure 4). That extra gap is the share of the decline that "
   "comes from the ranking algorithm placing better listings first.")
-figure("fig4_click_rate_random_vs_ranked.png", 4, "Click-Through Rate by Position, Random Versus Ranked Order", 5.4)
+figure("fig5_permutation_importance.png", 5, "Permutation Importance of Each Feature for Predicting a Click", 5.2)
 P("A logistic regression with permutation importance shows how dominant position is once the other features are "
   "held constant: its importance (0.229) is more than 100 times that of any other feature (0.0007 to 0.0016), as "
   "Figure 5 shows. An engineered feature, each listing's price rank within its own search, did not beat raw price "
@@ -109,7 +110,6 @@ P("A logistic regression with permutation importance shows how dominant position
   "is reported as found; a model that can use non-linear comparisons within a search may still find the feature "
   "useful. Both outcomes are rare: 4.51% of listings were clicked and 2.82% were booked, although 62.52% of clicks "
   "led to a booking.")
-figure("fig5_permutation_importance.png", 5, "Permutation Importance of Each Feature for Predicting a Click", 5.2)
 
 # ---------- Responsible Practice ----------
 P("Responsible Practice (Bias and Data Quality)", "h1")
