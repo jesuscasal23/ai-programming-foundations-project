@@ -33,16 +33,13 @@ P("The full training file contains 9,917,530 rows and 54 columns. Each row is on
 
 # ---------- Workflow Description ----------
 P("Workflow Description", "h1")
-P("<b>Ingestion.</b> The notebook loads a seeded random sample of the full search log, saved as " +
-  c("expedia_sample.csv") + ".")
-P("<b>Cleaning.</b> Three documented functions fix the date type, drop mostly empty columns and remove implausible "
-  "prices.")
-P("<b>Exploratory analysis.</b> A reusable grouped-summary function and a correlation matrix show how price, "
-  "quality signals and position relate to clicks and bookings.")
-P("<b>Visualizations.</b> Three required figures show the price distribution, price by star rating and click rate "
-  "by position (Figures 1 to 3). Two more, in the Further Investigation section, look at position bias (Figures 4 "
-  "and 5).")
-P("<b>Summary.</b> The notebook ends with a written summary of insights, patterns, assumptions and limitations.")
+P("The workflow has five steps. First, the notebook loads a seeded random sample of the full search log, saved as "
+  + c("expedia_sample.csv") + ". Cleaning then uses three documented functions to fix the date type, drop mostly "
+  "empty columns and remove implausible prices. The exploratory analysis uses a reusable grouped-summary function "
+  "and a correlation matrix to show how price, quality signals and position relate to clicks and bookings. Three "
+  "required figures show the price distribution, price by star rating and click rate by position (Figures 1 to 3), "
+  "and two more, in the Further Investigation section, look at position bias (Figures 4 and 5). Finally, the "
+  "notebook ends with a written summary of insights, patterns, assumptions and limitations.")
 
 # ---------- Key Decisions and Assumptions ----------
 P("Key Decisions and Assumptions", "h1")
