@@ -87,7 +87,9 @@ P("Price rises with star rating (Pearson <i>r</i> = 0.46). Average prices climb 
   "they average 130 USD, more than one- and two-star hotels, which supports reading 0 as \"unrated\" rather than as "
   "the lowest tier.")
 figure("fig2_price_by_star_rating.png", 2, "Hotel Price by Star Rating", 5.2)
-P("Click-through rate falls sharply over the first four positions, from 19.4% at position 1 to 8.4% at position 4, "
+P("The next question is how users respond to the listings they are shown. Click-through rate is the share of "
+  "listings at a given position that were clicked. It falls sharply over the first four positions, from 19.4% at "
+  "position 1 to 8.4% at position 4, "
   "and then more slowly, to under 5% by position 9 (Figure 3). Positions 5, 11, 17 and 23 do not fit this "
   "pattern. These slots, every sixth position, hold only about 380 to 460 listings each, against roughly 5,000 to "
   "8,000 at the positions around them, and almost none were clicked (0% to 1.1%). The data does not explain why "
