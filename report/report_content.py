@@ -16,16 +16,15 @@ P("This project builds a complete, reproducible data workflow (ingestion, cleani
   "visualization) in one Jupyter notebook, " + c("data_workflow.ipynb") + ". It uses the <i>Personalize Expedia "
   "Hotel Searches</i> dataset from the ICDM 2013 Kaggle competition (Expedia, 2013): "
   "https://www.kaggle.com/c/expedia-personalized-sort. The dataset records real Expedia hotel search results and "
-  "whether each listing shown was clicked or booked. Beyond the required workflow, the notebook ends with a short "
-  "section that prepares the data for a future ranking model, because predicting which hotel a user will click or "
-  "book is the dataset's natural use.")
+  "whether each listing shown was clicked or booked. Beyond the required workflow, a Further Investigation section asks why "
+  "clicks fall with search position, and separates position bias from the quality of Expedia's ranking.")
 
 # ---------- Dataset Description ----------
 P("Dataset Description", "h1")
 P("The full training file contains 9,917,530 rows and 54 columns. Each row is one hotel listing shown to one user "
   "in one search. Rows that share a " + c("srch_id") + " were shown together as one result list, and the same hotel "
   "(" + c("prop_id") + ") can appear in many searches, each time with a different price and position. This project "
-  "works on a seeded random sample of 200,000 rows, which keeps 198,015 rows and 26 columns after cleaning. The "
+  "works on a seeded random sample of 200,000 rows, which keeps 197,874 rows and 26 columns after cleaning. The "
   "key variables are " + c("price_usd") + " (nightly price), " + c("prop_starrating") + " and " +
   c("prop_review_score") + " (quality signals), " + c("position") + " (the rank at which the listing was shown) and "
   + c("click_bool") + " and " + c("booking_bool") + " (the outcomes). The column " + c("random_bool") + " flags the "
@@ -34,17 +33,15 @@ P("The full training file contains 9,917,530 rows and 54 columns. Each row is on
 
 # ---------- Workflow Description ----------
 P("Workflow Description", "h1")
-P("<b>Ingestion.</b> The notebook counts the rows of the original file, previews its first 50 rows, and draws the "
-  "200,000-row random sample with a fixed seed, saving it as " + c("expedia_sample.csv") + ". The 2.3 GB original "
-  "is not in the repository, so these steps run only when it is present; otherwise the notebook loads the committed "
-  "sample directly.")
-P("<b>Cleaning.</b> Three documented functions convert " + c("date_time") + " to a real datetime type, drop columns "
-  "missing more than 50% of their values, and remove rows with implausible price outliers.")
-P("<b>Exploratory analysis.</b> A reusable grouped-summary function computes average price, click rate and booking "
-  "rate per star rating, and a correlation matrix compares the main numeric variables.")
-P("<b>Visualizations.</b> Three required figures, each with a title and labeled axes, show the price distribution "
-  "(Figure 1), price by star rating (Figure 2) and click rate by search position (Figure 3). Two more figures in the "
-  "Further Investigation section separate position bias from ranking quality (Figures 4 and 5).")
+P("<b>Ingestion.</b> The notebook loads a seeded random sample of the full search log, saved as " +
+  c("expedia_sample.csv") + ".")
+P("<b>Cleaning.</b> Three documented functions fix the date type, drop mostly empty columns and remove implausible "
+  "prices.")
+P("<b>Exploratory analysis.</b> A reusable grouped-summary function and a correlation matrix show how price, "
+  "quality signals and position relate to clicks and bookings.")
+P("<b>Visualizations.</b> Three required figures show the price distribution, price by star rating and click rate "
+  "by position (Figures 1 to 3). Two more, in the Further Investigation section, look at position bias (Figures 4 "
+  "and 5).")
 P("<b>Summary.</b> The notebook ends with a written summary of insights, patterns, assumptions and limitations.")
 
 # ---------- Key Decisions and Assumptions ----------
@@ -68,7 +65,11 @@ P("<b>Sparse columns.</b> Columns missing more than half their values were dropp
 P("<b>Price outliers.</b> Rows above the 99th percentile of " + c("price_usd") + " (599 USD per night) were removed. "
   "The sample's maximum was 1,294,890 USD for one night, and 196 rows were above 2,000 USD, which points to currency "
   "or entry errors rather than real luxury prices. A quantile rule adapts to the data instead of hard-coding one "
-  "sample's numbers.")
+  "sample's numbers. At the low end, the minimum was 0.01 USD for one night, and 141 listings cost less than 10 USD. "
+  "No hotel room costs that little, so these rows were removed too. Here a fixed floor of 10 USD is used, because a "
+  "quantile would always cut some of the cheapest listings, even genuine ones. Together the two rules remove 2,126 "
+  "rows, about 1% of the sample. These rows hold only 61 of the 8,983 clicks and 19 of the 5,597 bookings, so almost "
+  "no information about the outcomes is lost.")
 P("<b>Focus of the exploratory analysis.</b> The analysis centers on how the quality signals (star rating, review "
   "score) and price relate to the two outcomes, clicks and bookings, because that relationship is what a ranking "
   "model would learn. Each figure was designed to test one claim. Figure 1 checks whether price is skewed enough "
@@ -81,12 +82,12 @@ P("Results and Interpretation", "h1")
 P("Price is right-skewed: the middle half of listings cost between 85 and 182 USD per night, with a long tail up to "
   "the 599 USD cleaning cutoff (Figure 1). This suggests a log transformation of price before modeling.")
 figure("fig1_price_distribution.png", 1, "Distribution of Hotel Price (USD per Night) After Cleaning", 5.2)
-P("Price rises with star rating (Pearson <i>r</i> = 0.46). Average prices climb from 82 USD at one star to 266 USD "
+P("Price rises with star rating (Pearson <i>r</i> = 0.46). Average prices climb from 83 USD at one star to 266 USD "
   "at five stars, and the spread of prices widens at higher ratings (Figure 2). Listings rated 0 are the exception: "
   "they average 130 USD, more than one- and two-star hotels, which supports reading 0 as \"unrated\" rather than as "
   "the lowest tier.")
 figure("fig2_price_by_star_rating.png", 2, "Hotel Price by Star Rating", 5.2)
-P("Click-through rate falls sharply over the first four positions, from 19.4% at position 1 to 8.5% at position 4, "
+P("Click-through rate falls sharply over the first four positions, from 19.4% at position 1 to 8.4% at position 4, "
   "and then more slowly, to under 5% by position 9 (Figure 3). Positions 5, 11, 17 and 23 do not fit this "
   "pattern. These slots, every sixth position, hold only about 380 to 460 listings each, against roughly 5,000 to "
   "8,000 at the positions around them, and almost none were clicked (0% to 1.1%). The data does not explain why "
@@ -100,11 +101,11 @@ P("The Further Investigation section separates two causes of that decline. In se
   "comes from the ranking algorithm placing better listings first.")
 figure("fig4_click_rate_random_vs_ranked.png", 4, "Click-Through Rate by Position, Random Versus Ranked Order", 5.4)
 P("A logistic regression with permutation importance shows how dominant position is once the other features are "
-  "held constant: its importance (0.228) is more than 100 times that of any other feature (0.0007 to 0.0016), as "
+  "held constant: its importance (0.229) is more than 100 times that of any other feature (0.0007 to 0.0016), as "
   "Figure 5 shows. An engineered feature, each listing's price rank within its own search, did not beat raw price "
   "in a simple correlation with clicks (−0.001 against −0.022). This was the opposite of what was expected, and it "
   "is reported as found; a model that can use non-linear comparisons within a search may still find the feature "
-  "useful. Both outcomes are rare: 4.51% of listings were clicked and 2.82% were booked, although 62.49% of clicks "
+  "useful. Both outcomes are rare: 4.51% of listings were clicked and 2.82% were booked, although 62.52% of clicks "
   "led to a booking.")
 figure("fig5_permutation_importance.png", 5, "Permutation Importance of Each Feature for Predicting a Click", 5.2)
 
@@ -119,7 +120,7 @@ P("To reduce this risk, the analysis used the randomly ordered searches as a com
   "effect of position from the effect of the ranking (Figure 4). For model training, the next step would be to "
   "estimate click propensity by position from that subset and use it to re-weight the full data, instead of "
   "ignoring the bias or discarding the roughly 70% of searches that were ranked.")
-P("The cleaning choices carry smaller risks. The 50% missing-value cutoff and the 99th-percentile price cutoff are "
+P("The cleaning choices carry smaller risks. The 50% missing-value cutoff, the 99th-percentile price cutoff and the 10 USD price floor are "
   "reasonable but somewhat arbitrary, and the price cutoff makes extreme prices look rarer than they are. Dropping "
   "the sparse competitor and visitor-history columns may also remove a weak signal for returning visitors. A "
   "sensitivity check with other cutoffs would show whether the main findings depend on these choices. Finally, the "
@@ -156,8 +157,8 @@ P("This workflow turned a 2.3 GB search log into a clean, reproducible 200,000-r
   "clicks and bookings. The clearest pattern is that price rises with star rating (r = 0.46, Figure 2). The most "
   "important finding is about position: clicks fall sharply over the first positions (Figure 3), and the "
   "random-order searches show that part of this drop is position bias, not better hotels at the top (Figure 4). "
-  "The main assumptions are the seeded random sample, the 50% missing-value cutoff and the 99th-percentile price "
-  "cutoff. The main limitation is that clicks reflect Expedia's own ranking, so they are a biased signal of what "
+  "The main assumptions are the seeded random sample, the 50% missing-value cutoff and the two price cutoffs "
+  "(above the 99th percentile and below 10 USD). The main limitation is that clicks reflect Expedia's own ranking, so they are a biased signal of what "
   "users prefer, and a ranking model built on them would need to correct for that.")
 
 # ---------- Sources and Citations ----------
