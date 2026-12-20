@@ -78,12 +78,17 @@ P("<b>Focus of the exploratory analysis.</b> The analysis centers on how the qua
 P("Results and Interpretation", "h1")
 figure("fig1_price_distribution.png", 1, "Distribution of Hotel Price (USD per Night) After Cleaning", 5.2)
 P("Price is right-skewed: the middle half of listings cost between 85 and 182 USD per night, with a long tail up to "
-  "the 599 USD cleaning cutoff (Figure 1). This suggests a log transformation of price before modeling.")
+  "the 599 USD cleaning cutoff (Figure 1). This suggests a log transformation of price before modeling. The median "
+  "price is 121 USD, but the mean is higher, at 147 USD. A few expensive listings pull the mean up, which is what "
+  "happens with a right-skewed variable, so the median is the better summary of a typical price here.")
 figure("fig2_price_by_star_rating.png", 2, "Hotel Price by Star Rating", 5.2)
 P("Price rises with star rating (Pearson <i>r</i> = 0.46). Average prices climb from 83 USD at one star to 266 USD "
   "at five stars, and the spread of prices widens at higher ratings (Figure 2). Listings rated 0 are the exception: "
   "they average 130 USD, more than one- and two-star hotels, which supports reading 0 as \"unrated\" rather than as "
-  "the lowest tier.")
+  "the lowest tier. Each box covers the middle half of prices for one star rating, and the line inside it is the "
+  "median. The median rises from 70 USD at one star to 112 USD at three stars and 243 USD at five stars, where "
+  "the middle half of prices spans 172 to 344 USD. The many dots above the boxes are individual high-priced "
+  "listings, and no group goes above 599 USD because of the cleaning cutoff.")
 figure("fig3_click_rate_by_position.png", 3, "Click-Through Rate by Search Result Position", 5.4)
 P("The next question is how users respond to the listings they are shown. Click-through rate is the share of "
   "listings at a given position that were clicked. It falls sharply over the first four positions, from 19.4% at "
@@ -92,7 +97,9 @@ P("The next question is how users respond to the listings they are shown. Click-
   "pattern. These slots, every sixth position, hold only about 380 to 460 listings each, against roughly 5,000 to "
   "8,000 at the positions around them, and almost none were clicked (0% to 1.1%). The data does not explain why "
   "these slots are so rarely filled, so their short bars are treated as a data quirk rather than part of the "
-  "decline.")
+  "decline. After position 12 the "
+  "bars level off: up to position 30, the click rate stays between 1.3% and 3.6%, apart from the rarely filled "
+  "slots.")
 figure("fig4_click_rate_random_vs_ranked.png", 4, "Click-Through Rate by Position, Random Versus Ranked Order", 5.4)
 P("The Further Investigation section separates two causes of that decline. In searches with random order (" +
   c("random_bool") + " = 1), click rate still falls with position, so people click higher listings regardless of "
