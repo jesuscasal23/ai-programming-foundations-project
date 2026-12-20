@@ -22,7 +22,7 @@ Requires Python 3.9 (tested with 3.9.6).
 2. Create a virtual environment and install the dependencies:
 
    ```
-   python3 -m venv .venv
+   python3.9 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
